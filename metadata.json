@@ -1,0 +1,6 @@
+{
+  "name": "OdontoConnect",
+  "description": "Plataforma completa de busca, divulgação e agendamento de consultas em clínicas odontológicas com planos de assinatura, painel administrativo e verificação documental assistida pelo Google Gemini.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

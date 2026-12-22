@@ -1,0 +1,20 @@
+{
+  "name": "OdontoConnect — Busca e Agendamento Odontológico",
+  "short_name": "OdontoConnect",
+  "description": "Encontre clínicas odontológicas próximas, agende consultas e gerencie sua clínica no Android, iOS e Web.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#1D4ED8",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/tooth-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

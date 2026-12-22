@@ -1,0 +1,330 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with isolated role and LGPD consent/deletion tracking.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "role": { "type": "string", "enum": ["patient", "clinic_owner", "clinic_member", "admin"] },
+        "clinicId": { "type": "string", "maxLength": 128 },
+        "notificationPrefs": { "type": "object" },
+        "deletionRequestedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "createdAt", "updatedAt"]
+    },
+    "PlanConfig": {
+      "title": "PlanConfig",
+      "description": "Single unified subscription plan (R$ 49,99/mês) unlocking full platform features.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["completo", "essencial", "destaque", "premium"] },
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "priceMonthly": { "type": "number" },
+        "active": { "type": "boolean" },
+        "maxProfessionals": { "type": "integer" },
+        "maxStaff": { "type": "integer" },
+        "maxUnits": { "type": "integer" },
+        "maxStorageMb": { "type": "integer" },
+        "maxPhotos": { "type": "integer" },
+        "features": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "priceMonthly", "active", "maxProfessionals", "maxStaff", "maxUnits", "maxStorageMb", "maxPhotos", "features", "updatedAt"]
+    },
+    "Clinic": {
+      "title": "Clinic",
+      "description": "Dental clinic profile, geolocation, schedule rules, and verified professional badges.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "legalName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "cnpj": { "type": "string", "minLength": 14, "maxLength": 18 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "whatsapp": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "address": { "type": "string", "minLength": 5, "maxLength": 220 },
+        "neighborhood": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 2 },
+        "zipCode": { "type": "string", "maxLength": 12 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "description": { "type": "string", "maxLength": 1500 },
+        "specialties": { "type": "array" },
+        "photoUrls": { "type": "array" },
+        "technicalResponsibleName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "technicalResponsibleCro": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "technicalResponsibleUf": { "type": "string", "minLength": 2, "maxLength": 2 },
+        "planId": { "type": "string", "enum": ["completo", "essencial", "destaque", "premium"] },
+        "subscriptionStatus": { "type": "string", "enum": ["active", "pending", "canceled", "overdue"] },
+        "verificationStatus": {
+          "type": "string",
+          "enum": [
+            "nao_verificado",
+            "aguardando_documentos",
+            "documentos_recebidos",
+            "em_analise_automatica",
+            "aguardando_consulta_oficial",
+            "em_revisao_humana",
+            "aprovado",
+            "reprovado",
+            "dados_divergentes",
+            "inscricao_nao_localizada",
+            "consulta_indisponivel",
+            "documentacao_pendente"
+          ]
+        },
+        "clinicVerifiedBadge": { "type": "boolean" },
+        "rtVerifiedBadge": { "type": "boolean" },
+        "isSponsored": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isSuspended": { "type": "boolean" },
+        "isTest": { "type": "boolean" },
+        "scheduleConfig": { "type": "object" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "clicksCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "legalName", "cnpj", "city", "state", "lat", "lng", "planId", "subscriptionStatus", "verificationStatus", "isTest", "createdAt", "updatedAt"]
+    },
+    "ClinicMember": {
+      "title": "ClinicMember",
+      "description": "Clinic staff/receptionist with granular permissions gated by active subscription.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "clinicId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "roleLabel": { "type": "string", "maxLength": 60 },
+        "permissions": { "type": "object" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "ownerId", "name", "email", "permissions", "active", "createdAt"]
+    },
+    "Professional": {
+      "title": "Professional",
+      "description": "Dentist or specialist working at a clinic.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "clinicId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "cro": { "type": "string", "maxLength": 24 },
+        "uf": { "type": "string", "maxLength": 2 },
+        "specialty": { "type": "string", "maxLength": 80 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "ownerId", "name", "cro", "uf", "specialty", "active", "createdAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Patient dental appointment linked to an atomic slot lock to prevent double booking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "clinicId": { "type": "string", "maxLength": 128 },
+        "clinicName": { "type": "string", "maxLength": 120 },
+        "clinicOwnerId": { "type": "string", "maxLength": 128 },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "professionalId": { "type": "string", "maxLength": 128 },
+        "professionalName": { "type": "string", "maxLength": 120 },
+        "specialty": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "timeSlot": { "type": "string", "pattern": "^\\d{2}:\\d{2}$", "maxLength": 5 },
+        "slotKey": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "canceled_patient", "canceled_clinic", "completed"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "reviewed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "clinicOwnerId", "patientId", "patientName", "date", "timeSlot", "slotKey", "status", "createdAt", "updatedAt"]
+    },
+    "SlotLock": {
+      "title": "SlotLock",
+      "description": "Atomic slot lock preventing two patients from reserving the same clinic time slot.",
+      "type": "object",
+      "properties": {
+        "slotKey": { "type": "string", "maxLength": 128 },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slotKey", "appointmentId", "patientId", "createdAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Monthly fixed R$ 49,99 subscription record with PIX/credit_card setup placeholder and zero stored card numbers.",
+      "type": "object",
+      "properties": {
+        "clinicId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "planId": { "type": "string", "enum": ["completo", "essencial", "destaque", "premium"] },
+        "status": { "type": "string", "enum": ["active", "pending", "canceled", "overdue"] },
+        "amountBrl": { "type": "number" },
+        "renewalDate": { "type": "string", "maxLength": 40 },
+        "paymentMethodType": { "type": "string", "enum": ["pix", "credit_card", "pending_setup"] },
+        "paymentProvider": { "type": "string", "maxLength": 80 },
+        "paymentHistory": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicId", "ownerId", "planId", "status", "amountBrl", "renewalDate", "paymentMethodType", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Patient review created only after a completed appointment.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "clinicId": { "type": "string", "maxLength": 128 },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "patientId": { "type": "string", "maxLength": 128 },
+        "patientName": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "appointmentId", "patientId", "patientName", "rating", "comment", "createdAt"]
+    },
+    "Verification": {
+      "title": "Verification",
+      "description": "Private dentist & clinic verification dossier, protected CPF, Gemini OCR report, assisted CFO check, and history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "clinicId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "nao_verificado",
+            "aguardando_documentos",
+            "documentos_recebidos",
+            "em_analise_automatica",
+            "aguardando_consulta_oficial",
+            "em_revisao_humana",
+            "aprovado",
+            "reprovado",
+            "dados_divergentes",
+            "inscricao_nao_localizada",
+            "consulta_indisponivel",
+            "documentacao_pendente"
+          ]
+        },
+        "dentistProfile": { "type": "object" },
+        "documents": { "type": "array" },
+        "geminiReport": { "type": "object" },
+        "officialCheck": { "type": "object" },
+        "divergencesFound": { "type": "array" },
+        "rejectionReason": { "type": "string", "maxLength": 600 },
+        "adminNote": { "type": "string", "maxLength": 1000 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "approvedBy": { "type": "string", "maxLength": 128 },
+        "approvedAt": { "type": "string", "maxLength": 64 },
+        "history": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "clinicId", "ownerId", "status", "dentistProfile", "documents", "history", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app and FCM notification record scoped to a single recipient.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientId", "type", "title", "body", "read", "createdAt"]
+    },
+    "AdminLog": {
+      "title": "AdminLog",
+      "description": "Immutable audit trail of owner administrative actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "actorEmail", "action", "targetType", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles isolated by UID or Admin."
+    },
+    "/plans/{planId}": {
+      "schema": { "$ref": "#/entities/PlanConfig" },
+      "description": "Single unified R$ 49,99/mês subscription plan configuration."
+    },
+    "/clinics/{clinicId}": {
+      "schema": { "$ref": "#/entities/Clinic" },
+      "description": "Dental clinics public listings (only when aprovado) and private owner state."
+    },
+    "/clinics/{clinicId}/slot_locks/{slotKey}": {
+      "schema": { "$ref": "#/entities/SlotLock" },
+      "description": "Transactional double-booking prevention locks."
+    },
+    "/clinic_members/{memberId}": {
+      "schema": { "$ref": "#/entities/ClinicMember" },
+      "description": "Staff members scoped to clinic and gated by active subscription."
+    },
+    "/professionals/{professionalId}": {
+      "schema": { "$ref": "#/entities/Professional" },
+      "description": "Dentists registered under clinics."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Appointments between patients and clinics."
+    },
+    "/subscriptions/{clinicId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Monthly clinic subscription status, PIX/card preference, and payment history."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Verified post-appointment clinic reviews."
+    },
+    "/verifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/Verification" },
+      "description": "Private dentist verification dossiers, masked CPF, Gemini AI reports, assisted CFO check, and history."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications."
+    },
+    "/admin_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminLog" },
+      "description": "Administrative audit log."
+    }
+  }
+}

@@ -1,0 +1,31 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Public clinic gallery photos (resized/compressed client-side before upload)
+    match /clinics/{clinicId}/public/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Private dentist & clinic verification documents (strictly owner or authorized admin; never public)
+    match /clinics/{clinicId}/private_docs/{ownerUid}/{fileName} {
+      allow read: if request.auth != null
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.uid == ownerUid ||
+          request.auth.token.email == 'luizgustavo14102010@gmail.com'
+        );
+      allow write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.uid == ownerUid
+        && request.resource.size < 10 * 1024 * 1024
+        && (
+          request.resource.contentType.matches('image/.*') ||
+          request.resource.contentType == 'application/pdf'
+        );
+    }
+  }
+}
